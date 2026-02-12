@@ -53,6 +53,7 @@ install-ios-rust-targets:
 dev: install-and-build
 	yarn download:bin
 	make build-mlx-server
+	make build-mlx-py-server
 	yarn dev
 
 # Web application targets
@@ -150,6 +151,24 @@ ifeq ($(shell uname -s),Darwin)
 	fi
 else
 	@echo "Skipping MLX server build (macOS only)"
+endif
+
+build-mlx-py-server:
+ifeq ($(shell uname -s),Darwin)
+	@echo "Building Python MLX server binary..."
+	chmod +x mlx-py-server/build.sh
+	cd mlx-py-server && ./build.sh
+	rm -rf src-tauri/resources/bin/mlx-py-server
+	cp -r mlx-py-server/dist/mlx-py-server src-tauri/resources/bin/mlx-py-server
+	chmod +x src-tauri/resources/bin/mlx-py-server/mlx-py-server
+	@SIGNING_IDENTITY=$$(security find-identity -v -p codesigning | grep "Developer ID Application" | head -1 | sed 's/.*"\(.*\)".*/\1/'); \
+	if [ -n "$$SIGNING_IDENTITY" ]; then \
+		find src-tauri/resources/bin/mlx-py-server -type f \( -name '*.dylib' -o -name '*.so' -o -perm +111 \) -exec \
+			codesign --force --options runtime --timestamp --sign "$$SIGNING_IDENTITY" {} \; ; \
+		codesign --force --options runtime --timestamp --sign "$$SIGNING_IDENTITY" src-tauri/resources/bin/mlx-py-server/mlx-py-server; \
+	fi
+else
+	@echo "Skipping Python MLX server build (macOS only)"
 endif
 
 # Build

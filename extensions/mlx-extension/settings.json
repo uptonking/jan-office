@@ -24,5 +24,12 @@
     "description": "Automatically unload other models when loading a new one",
     "controllerType": "checkbox",
     "controllerProps": { "value": true }
+  },
+  {
+    "key": "enable_mlx_py_backend",
+    "title": "Use Python MLX Backend",
+    "description": "Use the Python MLX backend (mlx-openai-server) instead of the built-in Swift MLX server. Supports more model architectures including vision models.",
+    "controllerType": "checkbox",
+    "controllerProps": { "value": false }
   }
 ]

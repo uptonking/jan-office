@@ -1,0 +1,33 @@
+[project]
+name = "mlx-py-server"
+version = "0.1.0"
+description = "Python MLX backend wrapper for Jan, using mlx-openai-server"
+requires-python = ">=3.11,<3.13"
+dependencies = [
+    # Core MLX ecosystem
+    "mlx>=0.20.0",
+    "mlx-lm>=0.20.0",
+    "mlx-vlm>=0.1.0",
+    # Server framework
+    "mlx-openai-server",
+    # ML dependencies (required for transformers, outlines)
+    "torch>=2.0.0",
+    "transformers>=4.40.0",
+    "tokenizers>=0.19.0",
+    "safetensors>=0.4.0",
+    "huggingface-hub>=0.23.0",
+    # Structured generation (JSON mode)
+    "outlines>=0.1.0",
+    "outlines-core>=0.1.0",
+    "interegular>=0.3.0",
+    # Data utilities
+    "airportsdata",
+    "numpy>=1.26.0",
+]
+
+[project.scripts]
+mlx-py-server = "mlx_py_server.cli:main"
+
+[build-system]
+requires = ["setuptools>=77.0"]
+build-backend = "setuptools.build_meta"

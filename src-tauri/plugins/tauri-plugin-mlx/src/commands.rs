@@ -63,19 +63,28 @@ pub async fn load_mlx_model<R: Runtime>(
     let state: State<MlxState> = app_handle.state();
     let mut process_map = state.mlx_server_process.lock().await;
 
-    // Resolve binary path from app resources
+    // Check if Python backend is requested
+    let use_py_backend = envs
+        .get("ENABLE_MLX_PY_BACKEND")
+        .map(|v| v == "true" || v == "1")
+        .unwrap_or(false);
+
+    let binary_name = if use_py_backend {
+        "mlx-py-server/mlx-py-server"
+    } else {
+        "mlx-server"
+    };
+
     let binary_path = app_handle
         .path()
         .resource_dir()
-        .map_err(|e| MlxError::new(ErrorCode::BinaryNotFound, "Failed to get resource dir".to_string(), Some(e.to_string())))?
-        .join("resources/bin/mlx-server");
+        .map_err(|e| MlxError::new(ErrorCode::BinaryNotFound, "Failed to get resource dir".into(), Some(e.to_string())))?
+        .join("resources/bin")
+        .join(binary_name);
 
-    log::info!("Attempting to launch MLX server at path: {:?}", binary_path);
-    log::info!("Using MLX configuration: {:?}", config);
+    log::info!("Using {} MLX backend at: {:?}", if use_py_backend { "Python" } else { "Swift" }, binary_path);
 
-    // Validate binary path
-    let bin_path = PathBuf::from(&binary_path);
-    if !bin_path.exists() {
+    if !binary_path.exists() {
         return Err(MlxError::new(
             ErrorCode::BinaryNotFound,
             format!("MLX server binary not found at: {}", binary_path.display()),
@@ -83,6 +92,10 @@ pub async fn load_mlx_model<R: Runtime>(
         )
         .into());
     }
+
+    let program = binary_path;
+
+    log::info!("Using MLX configuration: {:?}", config);
 
     // Validate model path
     let model_path_pb = PathBuf::from(&model_path);
@@ -104,12 +117,13 @@ pub async fn load_mlx_model<R: Runtime>(
         });
 
     // Build command arguments
-    let mut args: Vec<String> = vec![
+    let mut args: Vec<String> = Vec::new();
+    args.extend(vec![
         "--model".to_string(),
         model_path.clone(),
         "--port".to_string(),
         port.to_string(),
-    ];
+    ]);
 
     if config.ctx_size > 0 {
         args.push("--ctx-size".to_string());
@@ -157,7 +171,7 @@ pub async fn load_mlx_model<R: Runtime>(
     log::info!("MLX server arguments: {:?}", args);
 
     // Configure the command
-    let mut command = Command::new(&bin_path);
+    let mut command = Command::new(&program);
     command.args(&args);
     command.envs(envs);
     command.stdout(Stdio::piped());

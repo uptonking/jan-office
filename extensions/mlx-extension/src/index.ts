@@ -285,6 +285,11 @@ export default class mlx_extension extends AIEngine {
       MLX_API_KEY: api_key,
     }
 
+    // Backend selection
+    if (this.config.enable_mlx_py_backend) {
+      envs['ENABLE_MLX_PY_BACKEND'] = 'true'
+    }
+
     // Resolve model path - could be absolute or relative
     let modelPath: string
     if (
