@@ -65,4 +65,11 @@ llm-docs
 .claude/agents
 mlx-server/.build
 mlx-server/.swiftpm
+mlx-py-server/build/
+mlx-py-server/dist/
 .claude
+
+__pycache__/
+*.egg-info/
+-bak/
+*.bak
